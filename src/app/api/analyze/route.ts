@@ -125,16 +125,16 @@ export async function POST(request: Request) {
         commenceTime: new Date().toISOString(),
         bookmaker: 'Poisson Fair Odds',
         markets: {
-          h2h: {
-            home: toFairOdds(poissonAnalysis.homeWin),
-            draw: toFairOdds(poissonAnalysis.draw),
-            away: toFairOdds(poissonAnalysis.awayWin),
-          },
+  h2h: {
+    home: toFairOdds(poissonAnalysis.probabilities.homeWin),
+    draw: toFairOdds(poissonAnalysis.probabilities.draw),
+    away: toFairOdds(poissonAnalysis.probabilities.awayWin),
+  },
           totals: {
-            over: toFairOdds(poissonAnalysis.over25),
-            under: toFairOdds(100 - poissonAnalysis.over25),
-            line: 2.5,
-          },
+  over: toFairOdds(poissonAnalysis.overUnder.over25),
+  under: toFairOdds(100 - poissonAnalysis.overUnder.over25),
+  line: 2.5,
+},
           btts: null,
         },
       };
@@ -149,8 +149,8 @@ export async function POST(request: Request) {
         away: matchOdds.markets.h2h.away,
         over25: matchOdds.markets.totals.over,
         under25: matchOdds.markets.totals.under,
-        bttsYes: Number((100 / Math.max(poissonAnalysis.bttsYes, 5)).toFixed(2)),
-        bttsNo: Number((100 / Math.max(100 - poissonAnalysis.bttsYes, 5)).toFixed(2)),
+        bttsYes: Number((100 / Math.max(poissonAnalysis.btts.yes, 5)).toFixed(2)),
+        bttsNo: Number((100 / Math.max(100 - poissonAnalysis.btts.yes, 5)).toFixed(2)),
       });
     }
 
