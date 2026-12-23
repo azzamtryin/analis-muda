@@ -678,16 +678,16 @@ export function MatchCard({ match, leagueCode = 'SA' }: MatchCardProps) {
                             </span>
                           </div>
                           <p className="text-sm sm:text-base tabular-nums" style={{ color: primaryTheme.subtleText }}>
-                            Prob {(bestPick.probability * 100).toFixed(1)}% &bull; Edge{' '}
-                            {bestPick.edge >= 0 ? '+' : ''}
-                            {(bestPick.edge * 100).toFixed(1)}% &bull; Odds @
-                            {Number(bestPick.odds).toFixed(2)}
+                            Prob {bestPickProbability.toFixed(1)}% &bull; Edge{' '}
+                            {bestPickEdge >= 0 ? '+' : ''}
+                            {bestPickEdge.toFixed(1)}% &bull; Odds @
+                            {bestPickOdds.toFixed(2)}
                           </p>
                         </div>
 
                         <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 flex-shrink-0">
                           <p className="text-2xl sm:text-3xl font-black leading-none tabular-nums">
-                            {(bestPick.probability * 100).toFixed(0)}%
+                            {bestPickProbability.toFixed(0)}%
                           </p>
                           <span className="inline-flex items-center gap-1 text-sm font-bold sm:mt-1.5">
                             {addedKey === bestPick.market ? (
