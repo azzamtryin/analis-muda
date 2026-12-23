@@ -65,6 +65,13 @@ export interface MarketOdds {
   };
 }
 
+export interface LikelyScore {
+  score: string;
+  homeGoals: number;
+  awayGoals: number;
+  probability: number;
+  outcome?: string;
+}
 /**
  * Hasil analisis Poisson (distribusi)
  */
