@@ -382,17 +382,25 @@ export function MatchCard({ match, leagueCode = 'SA' }: MatchCardProps) {
   const overOdds = Number(analysis?.odds?.markets?.totals?.over || 1.95);
   const underOdds = Number(analysis?.odds?.markets?.totals?.under || 1.85);
 
-  const bestPick = analysis?.bestValue;
+  // API lama mengembalikan bestValue sebagai array; API baru mengembalikan object.
+  // Normalisasi di UI supaya deployment lama tidak menghasilkan NaN.
+  const rawBestPick = analysis?.bestValue;
+  const bestPick = Array.isArray(rawBestPick) ? rawBestPick[0] : rawBestPick;
+  const bestPickProbability = toPct(bestPick?.probability, 0);
+  const bestPickEdge = Number.isFinite(Number(bestPick?.edge)) ? Number(bestPick.edge) : 0;
+  const bestPickOdds = Number.isFinite(Number(bestPick?.odds)) && Number(bestPick.odds) > 0
+    ? Number(bestPick.odds)
+    : 2;
   const recMeta = bestPick ? REC_STYLE[bestPick.recommendation] || REC_STYLE.NEUTRAL : null;
   const max1x2 = Math.max(homeWinPct, drawPct, awayWinPct);
 
   const bestPickReason = useMemo(() => {
     if (!bestPick) return '';
     const market = String(bestPick.market || '').toLowerCase();
-    const probPct = (Number(bestPick.probability || 0) * 100).toFixed(1);
-    const oddsVal = Number(bestPick.odds || 0);
+    const probPct = bestPickProbability.toFixed(1);
+    const oddsVal = bestPickOdds;
     const impliedPct = oddsVal > 0 ? ((1 / oddsVal) * 100).toFixed(1) : '0.0';
-    const edgeVal = Number(bestPick.edge || 0) * 100;
+    const edgeVal = bestPickEdge;
     const edgeStr = `${edgeVal >= 0 ? '+' : ''}${edgeVal.toFixed(1)}%`;
 
     const homeStats = analysis?.teamStats?.home;
@@ -642,8 +650,8 @@ export function MatchCard({ match, leagueCode = 'SA' }: MatchCardProps) {
                         addPick(
                           bestPick.market,
                           bestPick.marketDisplay,
-                          bestPick.odds,
-                          bestPick.probability
+                          bestPickOdds,
+                          bestPickProbability / 100
                         )
                       }
                       className="w-full text-left rounded-2xl p-4 sm:p-5 transition-all hover:brightness-110 shadow-lg"
